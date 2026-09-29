@@ -24,6 +24,11 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run build
+      # GitHub Pages has no server-side rewrites, so a hard refresh on any client-side
+      # route (e.g. /test/expenses) 404s by default. Serving a copy of index.html as
+      # 404.html makes GitHub Pages return the app shell for any unmatched path — the
+      # router then reads the real URL from window.location and renders the right page.
+      - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
