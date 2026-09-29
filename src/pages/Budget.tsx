@@ -296,7 +296,17 @@ function TagBadge({ children, tone = 'neutral' }: { children: string; tone?: 'ne
   )
 }
 
-function PaidToggle({ paid, onToggle, compact }: { paid: boolean; onToggle: () => void; compact?: boolean }) {
+function PaidToggle({
+  paid,
+  soon,
+  onToggle,
+  compact,
+}: {
+  paid: boolean
+  soon?: boolean
+  onToggle: () => void
+  compact?: boolean
+}) {
   const size = compact ? 'h-5 w-5' : 'h-6 w-6'
   return (
     <button
@@ -309,7 +319,9 @@ function PaidToggle({ paid, onToggle, compact }: { paid: boolean; onToggle: () =
       className={`flex shrink-0 items-center justify-center rounded-full border transition-colors ${size} ${
         paid
           ? 'border-emerald-500 bg-emerald-500 text-white'
-          : 'border-slate-300 active:bg-slate-100 dark:border-[#3a3e45] dark:active:bg-[#2b2e33]'
+          : soon
+            ? 'border-amber-400 active:bg-amber-50 dark:border-amber-500 dark:active:bg-amber-950/30'
+            : 'border-slate-300 active:bg-slate-100 dark:border-[#3a3e45] dark:active:bg-[#2b2e33]'
       }`}
     >
       {paid && <IconCheck className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />}
@@ -359,7 +371,7 @@ function BillListItem({
           {currency.format(amount)}
           {needsUpdate && <span className="block text-right text-[11px] font-medium">update</span>}
         </p>
-        <PaidToggle paid={paid} onToggle={onTogglePaid} />
+        <PaidToggle paid={paid} soon={!paid && soon} onToggle={onTogglePaid} />
       </div>
     </button>
   )
@@ -388,7 +400,7 @@ function CompactBillListItem({
     >
       <div className="flex w-full items-start justify-between gap-2">
         <p className="min-w-0 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{bill.name}</p>
-        <PaidToggle paid={paid} onToggle={onTogglePaid} compact />
+        <PaidToggle paid={paid} soon={!paid && soon} onToggle={onTogglePaid} compact />
       </div>
       {(bill.autoPay || !isRecurring(bill)) && (
         <div className="flex items-center gap-1">

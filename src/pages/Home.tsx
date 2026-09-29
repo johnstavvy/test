@@ -6,6 +6,7 @@ import { daysUntilDue, dueLabel, effectiveAmount, isBillPaidThisMonth, listBills
 import { listIncomes, totalMonthlyIncome } from '../lib/income'
 import { currentMonthKey, currentWeekDays, dateFromIso, humanDayLabel } from '../lib/week'
 import { useGrowIn } from '../lib/useGrowIn'
+import { budgetStatus, SpendingBar } from '../lib/spendingBar'
 import { IconChevronDown, IconWallet } from '../lib/icons'
 import { HeaderAction } from '../lib/headerAction'
 import { ExpandingSheet } from '../lib/expandingSheet'
@@ -45,12 +46,7 @@ function HomeHero({
     )
   }
 
-  const durationClass = settled ? 'duration-300' : 'duration-[1250ms] ease-out'
-  const remaining = discretionary - spent
-  const over = discretionary > 0 && spent > discretionary
-  const nearingLimit = !over && discretionary > 0 && spent / discretionary >= 0.85
-  const pct = discretionary > 0 ? spent / discretionary : spent > 0 ? 1 : 0
-  const widthPct = grown ? Math.min(Math.max(pct * 100, spent > 0 ? 4 : 0), 100) : 0
+  const { over, remaining } = budgetStatus(spent, discretionary)
 
   return (
     <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-4 shadow-sm dark:border-[#31343a] dark:bg-[#212327]">
@@ -63,14 +59,7 @@ function HomeHero({
         </p>
       </div>
 
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#2b2e33]">
-        <div
-          className={`h-full rounded-full transition-all ${durationClass} ${
-            over ? 'bg-rose-500' : nearingLimit ? 'bg-amber-500' : 'bg-accent'
-          }`}
-          style={{ width: `${widthPct}%` }}
-        />
-      </div>
+      <SpendingBar spent={spent} discretionary={discretionary} grown={grown} settled={settled} heightClass="h-2.5" />
 
       <p className="text-sm text-slate-600 dark:text-slate-300">
         <span className="tabular-nums font-medium text-slate-900 dark:text-slate-100">{currency.format(spent)}</span>{' '}
@@ -381,7 +370,12 @@ export default function Home() {
           aria-expanded={recentOpen}
           className="flex items-center justify-between border-b border-slate-100 py-3 transition-transform duration-150 active:scale-[0.98] dark:border-[#1e2027] lg:hover:bg-slate-50 dark:lg:hover:bg-[#16181d]"
         >
-          <span className="font-medium text-slate-900 dark:text-slate-100">Recent Expenses</span>
+          <span className="flex items-baseline gap-1.5 font-medium text-slate-900 dark:text-slate-100">
+            Recent Expenses
+            {expenses !== null && expenses.length > 0 && (
+              <span className="text-xs font-normal text-slate-400 dark:text-slate-500">{expenses.length}</span>
+            )}
+          </span>
           <IconChevronDown
             className={`h-4 w-4 text-slate-400 transition-transform dark:text-slate-500 ${recentOpen ? 'rotate-180' : ''}`}
           />

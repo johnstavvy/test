@@ -10,27 +10,10 @@ import { useCategories } from '../lib/userCategories'
 import { addToTrash, removeFromTrash } from '../lib/trash'
 import { ExpandingSheet } from '../lib/expandingSheet'
 import { HeaderAction } from '../lib/headerAction'
+import { categoryColor } from '../lib/categoryColors'
 import Capture from './Capture'
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-
-const CATEGORY_DOT: Record<string, string> = {
-  Groceries: 'bg-emerald-500',
-  Dining: 'bg-orange-500',
-  Transport: 'bg-blue-500',
-  Shopping: 'bg-purple-500',
-  Utilities: 'bg-yellow-500',
-  Health: 'bg-rose-500',
-  Entertainment: 'bg-pink-500',
-  Travel: 'bg-cyan-500',
-  'Personal Care': 'bg-violet-500',
-  'Home & Garden': 'bg-teal-500',
-  Pets: 'bg-amber-500',
-  Education: 'bg-indigo-500',
-  'Gifts & Donations': 'bg-fuchsia-500',
-  'Fees & Charges': 'bg-stone-500',
-  Other: 'bg-slate-400',
-}
 
 function weekRangeLabel(mondayIso: string) {
   const start = dateFromIso(mondayIso)
@@ -68,7 +51,7 @@ function ExpenseRow({ expense, onDelete }: { expense: Expense; onDelete: (e: Exp
         <div className="min-w-0">
           <p className="truncate font-medium text-slate-900 dark:text-slate-100">{expense.merchant}</p>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${CATEGORY_DOT[expense.category] ?? CATEGORY_DOT.Other}`} />
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryColor(expense.category).dot}`} />
             <span className="truncate">{expense.category}</span>
             <span>·</span>
             <span className="shrink-0">{humanDayLabel(expense.date)}</span>

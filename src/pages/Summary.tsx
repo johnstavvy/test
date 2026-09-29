@@ -7,6 +7,8 @@ import { listIncomes, totalMonthlyIncome } from '../lib/income'
 import { currentMonthKey } from '../lib/week'
 import { useGrowIn } from '../lib/useGrowIn'
 import { useCategoryBudgets } from '../lib/categoryBudgets'
+import { budgetStatus, SpendingBar } from '../lib/spendingBar'
+import { categoryColor } from '../lib/categoryColors'
 import { IconAlertTriangle, IconChart } from '../lib/icons'
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -27,11 +29,8 @@ function MonthlyBudget({ income, bills, spent }: { income: number; bills: number
   }
 
   const discretionary = income - bills
+  const { over, nearingLimit, remaining } = budgetStatus(spent, discretionary)
   const pct = discretionary > 0 ? spent / discretionary : spent > 0 ? 1 : 0
-  const over = spent > discretionary
-  const nearingLimit = !over && pct >= 0.85
-  const remaining = discretionary - spent
-  const widthPct = grown ? Math.min(Math.max(pct * 100, spent > 0 ? 4 : 0), 100) : 0
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white px-4 py-4 shadow-sm dark:border-[#31343a] dark:bg-[#212327]">
@@ -47,12 +46,7 @@ function MonthlyBudget({ income, bills, spent }: { income: number; bills: number
           {currency.format(Math.abs(remaining))} {over ? 'over' : 'left'}
         </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#2b2e33]">
-        <div
-          className={`h-full rounded-full transition-all ${settled ? 'duration-300' : 'duration-[1250ms] ease-out'} ${over ? 'bg-rose-500' : nearingLimit ? 'bg-amber-500' : 'bg-accent'}`}
-          style={{ width: `${widthPct}%` }}
-        />
-      </div>
+      <SpendingBar spent={spent} discretionary={discretionary} grown={grown} settled={settled} />
       {(over || nearingLimit) && (
         <p
           className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${over ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`}
@@ -97,16 +91,16 @@ function CategoryBarList({ rows }: { rows: { label: string; total: number; cap?:
         const over = hasCap && r.total > r.cap!
         const nearing = hasCap && !over && pct >= 0.85
         const widthPct = grown ? Math.min(Math.max(pct * 100, r.total > 0 ? 3 : 0), 100) : 0
+        // A configured cap being over/near it is a warning state that should read as
+        // such regardless of category — otherwise, color the bar by category (matching
+        // the same dots used on the Expenses list) so composition is scannable at a glance.
+        const category = categoryColor(r.label)
         const fillClass = over
           ? 'bg-rose-500/15 dark:bg-rose-500/25'
           : nearing
             ? 'bg-amber-500/15 dark:bg-amber-500/25'
-            : 'bg-accent/10 dark:bg-accent/20'
-        const edgeClass = over
-          ? 'border-rose-500/40 dark:border-rose-400/60'
-          : nearing
-            ? 'border-amber-500/40 dark:border-amber-400/60'
-            : 'border-accent/30 dark:border-accent/50'
+            : category.fill
+        const edgeClass = over ? 'border-rose-500/40 dark:border-rose-400/60' : nearing ? 'border-amber-500/40 dark:border-amber-400/60' : category.edge
 
         return (
           <li key={r.label} className="relative overflow-hidden border-b border-slate-100 dark:border-[#1e2027]">
@@ -116,7 +110,10 @@ function CategoryBarList({ rows }: { rows: { label: string; total: number; cap?:
               style={{ width: `${widthPct}%` }}
             />
             <div className="relative flex items-baseline justify-between gap-3 px-1 py-2.5 text-sm">
-              <span className="font-medium text-slate-700 dark:text-slate-300">{r.label}</span>
+              <span className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${category.dot}`} />
+                {r.label}
+              </span>
               <span
                 className={`tabular-nums shrink-0 ${over ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}`}
               >
