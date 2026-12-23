@@ -28,6 +28,17 @@ export function totalsByCategory(expenses: Expense[]) {
     .sort((a, b) => b.total - a.total)
 }
 
+export function totalsByPerson(expenses: Expense[], names: [string, string]) {
+  const totals: [number, number] = [0, 0]
+  for (const e of expenses) {
+    totals[e.person === 2 ? 1 : 0] += e.total
+  }
+  return [
+    { label: names[0], total: totals[0] },
+    { label: names[1], total: totals[1] },
+  ]
+}
+
 export function totalsByMonth(expenses: Expense[]) {
   const totals = new Map<string, number>()
   for (const e of expenses) {

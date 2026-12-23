@@ -11,6 +11,7 @@ import { addToTrash, removeFromTrash } from '../lib/trash'
 import { ExpandingSheet } from '../lib/expandingSheet'
 import { HeaderAction } from '../lib/headerAction'
 import { categoryColor } from '../lib/categoryColors'
+import { getPeopleNames } from '../lib/people'
 import Capture from './Capture'
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -22,7 +23,15 @@ function weekRangeLabel(mondayIso: string) {
   return `${start.toLocaleDateString('en-US', opts)} – ${end.toLocaleDateString('en-US', opts)}`
 }
 
-function ExpenseRow({ expense, onDelete }: { expense: Expense; onDelete: (e: Expense) => void }) {
+function ExpenseRow({
+  expense,
+  personName,
+  onDelete,
+}: {
+  expense: Expense
+  personName?: string
+  onDelete: (e: Expense) => void
+}) {
   const swipe = useSwipeToDelete(88)
 
   return (
@@ -55,6 +64,12 @@ function ExpenseRow({ expense, onDelete }: { expense: Expense; onDelete: (e: Exp
             <span className="truncate">{expense.category}</span>
             <span>·</span>
             <span className="shrink-0">{humanDayLabel(expense.date)}</span>
+            {personName && expense.person === 2 && (
+              <>
+                <span>·</span>
+                <span className="shrink-0">{personName}</span>
+              </>
+            )}
           </div>
         </div>
         <p className="tabular-nums ml-3 shrink-0 font-semibold text-slate-900 dark:text-slate-100">
@@ -71,12 +86,14 @@ function WeekGroup({
   isOpen,
   onToggle,
   onDelete,
+  personName,
 }: {
   items: Expense[]
   label: string
   isOpen: boolean
   onToggle: () => void
   onDelete: (e: Expense) => void
+  personName?: string
 }) {
   const total = items.reduce((sum, e) => sum + e.total, 0)
 
@@ -105,7 +122,7 @@ function WeekGroup({
         <ul className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-3">
           {items.map((e) => (
             <li key={e.id}>
-              <ExpenseRow expense={e} onDelete={onDelete} />
+              <ExpenseRow expense={e} personName={personName} onDelete={onDelete} />
             </li>
           ))}
         </ul>
@@ -119,10 +136,12 @@ export default function Expenses() {
   const [overrides, setOverrides] = useState<Record<string, boolean>>({})
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<string>('All')
+  const [personFilter, setPersonFilter] = useState<'All' | 1 | 2>('All')
   const [sheetOpen, setSheetOpen] = useState(false)
   const [originRect, setOriginRect] = useState<DOMRect | null>(null)
   const toast = useToast()
   const { categories } = useCategories()
+  const names = getPeopleNames()
 
   useEffect(() => {
     listExpenses().then(setExpenses)
@@ -157,17 +176,18 @@ export default function Expenses() {
     })
   }
 
-  const isFiltering = query.trim() !== '' || categoryFilter !== 'All'
+  const isFiltering = query.trim() !== '' || categoryFilter !== 'All' || personFilter !== 'All'
 
   const filtered = useMemo(() => {
     if (!expenses) return null
     const q = query.trim().toLowerCase()
     return expenses.filter((e) => {
       if (categoryFilter !== 'All' && e.category !== categoryFilter) return false
+      if (personFilter !== 'All' && (e.person === 2 ? 2 : 1) !== personFilter) return false
       if (q && !e.merchant.toLowerCase().includes(q)) return false
       return true
     })
-  }, [expenses, query, categoryFilter])
+  }, [expenses, query, categoryFilter, personFilter])
 
   const total = filtered?.reduce((sum, e) => sum + e.total, 0) ?? 0
 
@@ -225,25 +245,36 @@ export default function Expenses() {
         </div>
 
         {expenses !== null && expenses.length > 0 && (
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search merchant…"
-              className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 dark:border-[#3a3e45] dark:bg-[#212327] dark:text-slate-100"
+              className="min-w-0 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 dark:border-[#3a3e45] dark:bg-[#212327] dark:text-slate-100"
             />
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 dark:border-[#3a3e45] dark:bg-[#212327] dark:text-slate-100"
-            >
-              <option value="All">All categories</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            <div className="flex gap-2">
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 dark:border-[#3a3e45] dark:bg-[#212327] dark:text-slate-100"
+              >
+                <option value="All">All categories</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={personFilter}
+                onChange={(e) => setPersonFilter(e.target.value === 'All' ? 'All' : (Number(e.target.value) as 1 | 2))}
+                className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 dark:border-[#3a3e45] dark:bg-[#212327] dark:text-slate-100"
+              >
+                <option value="All">Everyone</option>
+                <option value={1}>{names[0]}</option>
+                <option value={2}>{names[1]}</option>
+              </select>
+            </div>
           </div>
         )}
 
@@ -276,6 +307,7 @@ export default function Expenses() {
                 isOpen={isOpen}
                 onToggle={() => setOverrides((prev) => ({ ...prev, [weekKey]: !isOpen }))}
                 onDelete={handleDelete}
+                personName={names[1]}
               />
             )
           })}

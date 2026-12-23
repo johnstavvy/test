@@ -10,6 +10,8 @@ import { useCategories } from '../lib/userCategories'
 import { addExpense } from '../lib/expenses'
 import { IconClose, IconFlash, IconReceipt } from '../lib/icons'
 import { ReceiptCropper } from '../lib/ReceiptCropper'
+import { usePeopleNames } from '../lib/people'
+import { SegmentedControl } from '../lib/SegmentedControl'
 import { useToast } from '../lib/toast'
 import { isoDate } from '../lib/week'
 
@@ -28,6 +30,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
   const navigate = useNavigate()
   const toast = useToast()
   const { categories } = useCategories()
+  const { names } = usePeopleNames()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -46,6 +49,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
   const [date, setDate] = useState('')
   const [total, setTotal] = useState('')
   const [category, setCategory] = useState<Category>('Other')
+  const [person, setPerson] = useState<1 | 2>(1)
   // Once true, typing in Merchant stops auto-guessing the category — either the
   // user picked one explicitly, or OCR already guessed from the full receipt text
   // (a better signal than the merchant name alone, so don't let it get overwritten).
@@ -183,6 +187,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
     setCategory('Other')
     setCategoryTouched(false)
     setRememberCategory(true)
+    setPerson(1)
     setStage('review')
   }
 
@@ -201,6 +206,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
       category,
       rawText,
       imageDataUrl,
+      person,
     })
     if (showTeachRule && rememberCategory) addCustomRule(savedMerchant, category)
     if (onSaved) {
@@ -222,6 +228,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
     setCategory('Other')
     setCategoryTouched(false)
     setRememberCategory(true)
+    setPerson(1)
     setError(null)
   }
 
@@ -405,6 +412,18 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
             </option>
           ))}
         </select>
+      </label>
+
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+        Who paid
+        <SegmentedControl
+          value={person}
+          onChange={setPerson}
+          options={[
+            { value: 1, label: names[0] },
+            { value: 2, label: names[1] },
+          ]}
+        />
       </label>
 
       {showTeachRule && (

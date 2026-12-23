@@ -38,6 +38,7 @@ export interface Expense {
   rawText: string
   imageDataUrl: string
   createdAt: number
+  person?: 1 | 2 // which household member this expense belongs to; missing on legacy rows, treat as 1
 }
 
 export const BILL_CATEGORIES = [

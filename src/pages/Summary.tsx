@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import type { Bill, Expense, Income } from '../db'
-import { listExpenses, totalsByCategory, totalsByMonth } from '../lib/expenses'
+import { listExpenses, totalsByCategory, totalsByMonth, totalsByPerson } from '../lib/expenses'
 import { listBills, totalMonthlyBills } from '../lib/bills'
 import { listIncomes, totalMonthlyIncome } from '../lib/income'
 import { currentMonthKey } from '../lib/week'
@@ -9,6 +9,7 @@ import { useGrowIn } from '../lib/useGrowIn'
 import { useCategoryBudgets } from '../lib/categoryBudgets'
 import { budgetStatus, SpendingBar } from '../lib/spendingBar'
 import { categoryColor } from '../lib/categoryColors'
+import { usePeopleNames } from '../lib/people'
 import { IconAlertTriangle, IconChart } from '../lib/icons'
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -155,6 +156,7 @@ export default function Summary() {
   const [bills, setBills] = useState<Bill[] | null>(null)
   const [incomes, setIncomes] = useState<Income[] | null>(null)
   const { budgets } = useCategoryBudgets()
+  const { names } = usePeopleNames()
 
   useEffect(() => {
     listExpenses().then(setExpenses)
@@ -196,6 +198,7 @@ export default function Summary() {
   const byMonth = totalsByMonth(expenses)
     .slice(0, 6)
     .map((m) => ({ label: monthLabel(m.month), total: m.total }))
+  const byPerson = totalsByPerson(thisMonthExpenses, names)
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
@@ -211,6 +214,13 @@ export default function Summary() {
           ) : (
             <p className="text-sm text-slate-400 dark:text-slate-500">No expenses logged this month yet.</p>
           )}
+        </section>
+
+        <section className="lg:flex-1">
+          <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500">
+            By Person · This Month
+          </h2>
+          <BarList rows={byPerson} />
         </section>
 
         <section className="lg:flex-1">

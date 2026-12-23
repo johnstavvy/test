@@ -5,6 +5,8 @@ import { deleteExpense, updateExpense } from '../lib/expenses'
 import { guessCategory } from '../lib/categorize'
 import { addCustomRule } from '../lib/customCategories'
 import { useCategories } from '../lib/userCategories'
+import { usePeopleNames } from '../lib/people'
+import { SegmentedControl } from '../lib/SegmentedControl'
 import { useToast } from '../lib/toast'
 import { addToTrash, removeFromTrash } from '../lib/trash'
 
@@ -16,6 +18,7 @@ export default function ExpenseDetail() {
   const [saving, setSaving] = useState(false)
   const [rememberCategory, setRememberCategory] = useState(true)
   const { categories } = useCategories()
+  const { names } = usePeopleNames()
 
   useEffect(() => {
     if (!id) return
@@ -46,6 +49,7 @@ export default function ExpenseDetail() {
       date: expense.date,
       total: expense.total,
       category: expense.category,
+      person: expense.person,
     })
     if (showTeachRule && rememberCategory) addCustomRule(expense.merchant, expense.category)
     navigate('/expenses')
@@ -126,6 +130,18 @@ export default function ExpenseDetail() {
             </option>
           ))}
         </select>
+      </label>
+
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+        Who paid
+        <SegmentedControl
+          value={expense.person === 2 ? 2 : 1}
+          onChange={(p) => set('person', p)}
+          options={[
+            { value: 1, label: names[0] },
+            { value: 2, label: names[1] },
+          ]}
+        />
       </label>
 
       {showTeachRule && (
