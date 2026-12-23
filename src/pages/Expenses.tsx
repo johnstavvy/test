@@ -138,7 +138,6 @@ export default function Expenses() {
   const [categoryFilter, setCategoryFilter] = useState<string>('All')
   const [personFilter, setPersonFilter] = useState<'All' | 1 | 2>('All')
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [originRect, setOriginRect] = useState<DOMRect | null>(null)
   const toast = useToast()
   const { categories } = useCategories()
   const names = getPeopleNames()
@@ -147,12 +146,7 @@ export default function Expenses() {
     listExpenses().then(setExpenses)
   }, [])
 
-  // Reads the rect from whichever trigger was actually clicked (the mobile header
-  // button and the desktop inline button are both mounted at once, CSS-hidden per
-  // breakpoint) rather than a single shared ref, so the sheet's FLIP animation
-  // always grows out of the trigger the user can actually see.
-  function openAddExpense(e: React.MouseEvent<HTMLButtonElement>) {
-    setOriginRect(e.currentTarget.getBoundingClientRect())
+  function openAddExpense() {
     setSheetOpen(true)
   }
 
@@ -223,7 +217,7 @@ export default function Expenses() {
         </button>
       </HeaderAction>
 
-      <ExpandingSheet open={sheetOpen} originRect={originRect} onClose={() => setSheetOpen(false)} title="Add Expense">
+      <ExpandingSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Add Expense">
         <Capture onSaved={handleExpenseSaved} />
       </ExpandingSheet>
 
