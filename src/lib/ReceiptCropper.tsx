@@ -79,7 +79,11 @@ export function ReceiptCropper({
     window.removeEventListener('pointerup', onUp)
   }
 
-  const handleStyle = 'absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 touch-none rounded-full border-2 border-white bg-accent shadow-md'
+  // A precision drag handle, not a tap target — kept smaller than the 44px
+  // minimum that applies to discrete buttons elsewhere, matching how native
+  // photo-crop handles work. Glass reads well here since it's floating
+  // directly over arbitrary receipt-photo content, the canonical case for it.
+  const handleStyle = 'absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 touch-none glass-accent glass-interactive glass-circle'
 
   return (
     <div className="flex flex-col items-center gap-4 px-4 py-6">

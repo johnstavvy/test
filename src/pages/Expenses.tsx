@@ -138,6 +138,7 @@ export default function Expenses() {
   const [categoryFilter, setCategoryFilter] = useState<string>('All')
   const [personFilter, setPersonFilter] = useState<'All' | 1 | 2>('All')
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null)
   const toast = useToast()
   const { categories } = useCategories()
   const names = getPeopleNames()
@@ -146,7 +147,12 @@ export default function Expenses() {
     listExpenses().then(setExpenses)
   }, [])
 
-  function openAddExpense() {
+  // Reads the rect from whichever trigger was actually clicked (the mobile header
+  // button and the desktop inline button are both mounted at once, CSS-hidden per
+  // breakpoint) rather than a single shared ref, so the sheet's grow animation
+  // always comes out of the trigger the user can actually see.
+  function openAddExpense(e: React.MouseEvent<HTMLButtonElement>) {
+    setOriginRect(e.currentTarget.getBoundingClientRect())
     setSheetOpen(true)
   }
 
@@ -210,14 +216,14 @@ export default function Expenses() {
         <button
           onClick={openAddExpense}
           aria-label="Scan receipt"
-          className="flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-transform duration-150 active:scale-95"
+          className="chip-accent glass-interactive glass-pill flex min-h-11 items-center gap-1.5 px-4 text-sm font-semibold text-white"
         >
           <IconScan className="h-4 w-4" />
           Scan
         </button>
       </HeaderAction>
 
-      <ExpandingSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Add Expense">
+      <ExpandingSheet open={sheetOpen} originRect={originRect} onClose={() => setSheetOpen(false)} title="Add Expense">
         <Capture onSaved={handleExpenseSaved} />
       </ExpandingSheet>
 
@@ -231,7 +237,7 @@ export default function Expenses() {
           </div>
           <button
             onClick={openAddExpense}
-            className="hidden shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform duration-150 active:scale-95 lg:flex"
+            className="glass-accent glass-interactive glass-pill hidden min-h-11 shrink-0 items-center gap-1.5 px-4 text-sm font-semibold text-white lg:flex"
           >
             <IconScan className="h-4 w-4" />
             Scan receipt

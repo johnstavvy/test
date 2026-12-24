@@ -161,25 +161,31 @@ function SettingsTabBar({ tab, setTab }: { tab: SettingsTabKey; setTab: (tab: Se
     <div className="sticky z-10" style={{ top: headerHeight }}>
       <div
         ref={pill.containerRef}
-        className="relative flex justify-around overflow-hidden rounded-full border border-slate-900/10 px-1 py-1.5 shadow-lg shadow-slate-900/10 dark:border-white/10 dark:shadow-black/40"
+        className="glass-chrome relative flex justify-around overflow-hidden rounded-full px-1 py-1.5"
       >
         {/* Blur/fill lives on its own layer, separate from the overflow-hidden
             element that clips it to the pill shape — Safari's backdrop-filter
             stops rendering when it shares an element with overflow-hidden. */}
-        <div aria-hidden className="absolute inset-0 z-0 bg-white/92 backdrop-blur-xl dark:bg-[#1b1d20]/92" />
+        <div aria-hidden className="glass-fill absolute inset-0 z-0" />
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-y-1 z-0 rounded-full bg-accent/15 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`nav-pill-indicator pointer-events-none absolute inset-y-1 z-0 rounded-full bg-accent/15 ${
             pill.rect ? 'opacity-100' : 'opacity-0'
           }`}
-          style={pill.rect ? { left: pill.rect.start, width: pill.rect.size } : undefined}
+          style={{
+            left: pill.rect?.start,
+            width: pill.rect?.size,
+            transition: pill.rect
+              ? 'left 320ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 20ms, opacity 200ms'
+              : 'opacity 0ms',
+          }}
         />
         {SETTINGS_TABS.map((t) => (
           <button
             key={t.key}
             ref={pill.registerRef(t.key)}
             onClick={() => setTab(t.key)}
-            className={`relative z-10 flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+            className={`press-feedback relative z-10 flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
               tab === t.key ? 'text-accent' : 'text-slate-400 dark:text-slate-500'
             }`}
           >

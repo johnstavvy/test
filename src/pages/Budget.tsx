@@ -567,7 +567,8 @@ function BillsSection({ bills, query, reload }: { bills: Bill[]; query: string; 
                               setNewSubPerson(personNum)
                               setEditing('new')
                             }}
-                            className="shrink-0 rounded-full bg-accent px-2 py-1 text-xs font-semibold text-white shadow-sm transition-transform duration-150 active:scale-[0.97]"
+                            aria-label="Add subscription"
+                            className="glass-accent glass-interactive glass-circle flex h-11 w-11 shrink-0 items-center justify-center text-sm font-semibold text-white"
                           >
                             +
                           </button>
@@ -616,7 +617,7 @@ function BillsSection({ bills, query, reload }: { bills: Bill[]; query: string; 
                     setNewGroupKey(group.key)
                     setEditing('new')
                   }}
-                  className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-transform duration-150 active:scale-[0.97]"
+                  className="glass-accent glass-interactive glass-pill flex min-h-11 items-center px-4 text-xs font-semibold text-white"
                 >
                   + Add
                 </button>
@@ -1017,7 +1018,8 @@ function IncomeSection({
                       setNewPerson(personNum)
                       setEditing('new')
                     }}
-                    className="shrink-0 rounded-full bg-accent px-2 py-1 text-xs font-semibold text-white shadow-sm transition-transform duration-150 active:scale-[0.97]"
+                    aria-label="Add income"
+                    className="glass-accent glass-interactive glass-circle flex h-11 w-11 shrink-0 items-center justify-center text-sm font-semibold text-white"
                   >
                     +
                   </button>
@@ -1162,6 +1164,7 @@ export default function Budget() {
       <HeaderAction>
         <SegmentedControl
           tone="solid"
+          surface="plain"
           value={section}
           onChange={setSection}
           options={[

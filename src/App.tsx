@@ -24,7 +24,7 @@ function BottomBarItem({
       to={item.to}
       end={item.end}
       className={({ isActive }) =>
-        `relative z-10 flex min-h-12 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+        `press-feedback relative z-10 flex min-h-12 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
           isActive ? 'text-accent' : 'text-slate-400 dark:text-slate-500'
         }`
       }
@@ -81,9 +81,9 @@ export default function App() {
   const bottomPill = useActivePill(activeItem.to, [order])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-slate-50 dark:bg-[#17181b] lg:mx-0 lg:max-w-none lg:flex-row">
-      <aside className="relative hidden lg:sticky lg:top-4 lg:m-4 lg:flex lg:h-[calc(100vh-2rem)] lg:w-64 lg:shrink-0 lg:flex-col lg:gap-1 lg:overflow-hidden lg:rounded-3xl lg:border lg:border-white/60 lg:p-4 lg:shadow-lg lg:shadow-slate-900/10 dark:lg:border-white/10 dark:lg:shadow-black/40">
-        <div aria-hidden className="absolute inset-0 z-0 bg-white/70 backdrop-blur-xl dark:bg-[#1b1d20]/70" />
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col lg:mx-0 lg:max-w-none lg:flex-row">
+      <aside className="glass-chrome relative hidden lg:sticky lg:top-4 lg:m-4 lg:flex lg:h-[calc(100vh-2rem)] lg:w-64 lg:shrink-0 lg:flex-col lg:gap-1 lg:overflow-hidden lg:rounded-3xl lg:p-4">
+        <div aria-hidden className="glass-fill absolute inset-0 z-0" />
         <div className="relative z-10 flex items-center gap-2 px-3 pb-4 pt-1">
           <img src={logo} alt="" className="h-7 w-7 rounded-lg" />
           <span className="font-semibold text-slate-900 dark:text-slate-100">Pecunia</span>
@@ -97,7 +97,7 @@ export default function App() {
 
       <div className="flex min-h-dvh flex-1 flex-col lg:min-h-0">
         <header
-          className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/80 px-4 py-3 backdrop-blur-lg dark:border-[#31343a] dark:bg-[#1b1d20]/80 lg:hidden"
+          className="glass-fill sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[color:var(--glass-edge)] px-4 py-3 lg:hidden"
           style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}
         >
           <h1 className="text-[17px] font-semibold text-slate-900 dark:text-slate-100">
@@ -130,7 +130,7 @@ export default function App() {
               lighter color) are often what's actually there, which showed up
               as a visible seam. The pill's own backdrop-blur already handles
               legibility once content is actually behind it. */}
-          <nav className="relative mx-auto flex max-w-md items-center gap-1.5 overflow-hidden rounded-full border border-slate-900/10 p-1.5 shadow-lg shadow-slate-900/10 dark:border-white/10 dark:shadow-black/40">
+          <nav className="glass-chrome relative mx-auto flex max-w-md items-center gap-1.5 overflow-hidden rounded-full p-1.5">
             {/* Same static glass pill as Settings' internal tab bar — no
                 scroll-based recede. That fade used a transform (translate-y) at
                 one point, and Safari's backdrop-filter stops rendering entirely
@@ -139,14 +139,24 @@ export default function App() {
                 fill lives on its own layer, separate from the overflow-hidden
                 element that clips it to the pill shape, for the same class of
                 Safari backdrop-filter bug. */}
-            <div aria-hidden className="absolute inset-0 z-0 bg-white/92 backdrop-blur-xl dark:bg-[#1b1d20]/92" />
+            <div aria-hidden className="glass-fill absolute inset-0 z-0" />
             <div ref={bottomPill.containerRef} className="relative z-10 flex flex-1 justify-around">
+              {/* The "droplet" — left and width ease on their own curves (width
+                  lags slightly and overshoots) so the pill stretches toward the
+                  new tab before snapping to size, like a liquid blob being
+                  dragged, instead of sliding as a rigid rectangle. */}
               <div
                 aria-hidden
-                className={`pointer-events-none absolute inset-y-0 z-0 rounded-full bg-accent/15 transition-all ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                  bottomPill.rect ? 'opacity-100 duration-300' : 'opacity-0 duration-0'
+                className={`nav-pill-indicator pointer-events-none absolute inset-y-0 z-0 rounded-full bg-accent/15 ${
+                  bottomPill.rect ? 'opacity-100' : 'opacity-0'
                 }`}
-                style={bottomPill.rect ? { left: bottomPill.rect.start, width: bottomPill.rect.size } : undefined}
+                style={{
+                  left: bottomPill.rect?.start,
+                  width: bottomPill.rect?.size,
+                  transition: bottomPill.rect
+                    ? 'left 320ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 20ms, opacity 200ms'
+                    : 'opacity 0ms',
+                }}
               />
               {orderedItems.map((item) => (
                 <BottomBarItem key={item.to} item={item} pillRef={bottomPill.registerRef(item.to)} />

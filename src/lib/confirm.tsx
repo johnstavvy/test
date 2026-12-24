@@ -37,7 +37,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       {state && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 backdrop-blur-sm lg:items-center">
           <div
-            className="w-full max-w-sm animate-toast-in rounded-t-3xl border border-white/10 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-[#212327] lg:mb-0 lg:rounded-3xl"
+            className="glass-chrome w-full max-w-sm animate-toast-in rounded-t-3xl bg-white p-5 dark:bg-[#212327] lg:mb-0 lg:rounded-3xl"
             style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.25rem)' }}
           >
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{state.title}</h2>

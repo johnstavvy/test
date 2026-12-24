@@ -158,6 +158,7 @@ export default function Home() {
   const [recentOpen, setRecentOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null)
   const barGrow = useGrowIn(1250)
 
   function reload() {
@@ -168,7 +169,12 @@ export default function Home() {
 
   useEffect(reload, [])
 
-  function openAddExpense() {
+  // Reads the rect from whichever trigger was actually clicked (the mobile header
+  // button and the desktop inline button are both mounted at once, CSS-hidden per
+  // breakpoint) rather than a single shared ref, so the sheet's grow animation
+  // always comes out of the trigger the user can actually see.
+  function openAddExpense(e: React.MouseEvent<HTMLButtonElement>) {
+    setOriginRect(e.currentTarget.getBoundingClientRect())
     setSheetOpen(true)
   }
 
@@ -239,13 +245,13 @@ export default function Home() {
       <HeaderAction>
         <button
           onClick={openAddExpense}
-          className="rounded-full bg-accent px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-transform duration-150 active:scale-95"
+          className="chip-accent glass-interactive glass-pill flex min-h-11 items-center px-4 text-sm font-semibold text-white"
         >
           Add
         </button>
       </HeaderAction>
 
-      <ExpandingSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Add Expense">
+      <ExpandingSheet open={sheetOpen} originRect={originRect} onClose={() => setSheetOpen(false)} title="Add Expense">
         <Capture onSaved={handleExpenseSaved} />
       </ExpandingSheet>
 
@@ -253,7 +259,7 @@ export default function Home() {
         <h1 className="text-[17px] font-semibold text-slate-900 dark:text-slate-100">Home</h1>
         <button
           onClick={openAddExpense}
-          className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform duration-150 active:scale-95"
+          className="glass-accent glass-interactive glass-pill flex min-h-11 items-center px-4 text-sm font-semibold text-white"
         >
           Add
         </button>

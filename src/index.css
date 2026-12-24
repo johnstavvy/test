@@ -9,10 +9,244 @@
      minimum for AA, so text set in it reads as borderline. Dark mode's fill
      is already high-contrast against dark backgrounds, so text reuses it. */
   --accent-text: #ab431f;
+
+  /* Liquid Glass material — shared by every floating control (tab bar, header,
+     buttons, sheets, menus). Never stack two glass surfaces on each other;
+     everything else (lists, numbers, page content) stays on a solid surface. */
+  --glass-blur: 24px;
+  --glass-saturate: 1.8;
+  --glass-tint: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-edge-top: rgba(255, 255, 255, 0.9);
+  --glass-highlight: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 30px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --glass-solid-fallback: #ffffff;
+
+  /* Accent-tinted variant for primary actions — opaque enough (vs. the neutral
+     tint above) that white label text keeps AA contrast over whatever ends up
+     behind it, since a translucent fill's effective color depends on that. */
+  --glass-accent-tint: rgba(201, 79, 36, 0.78);
+  --glass-accent-edge: rgba(255, 221, 200, 0.7);
+  --glass-accent-edge-top: rgba(255, 235, 222, 0.9);
+
+  /* Fully opaque versions of the two tints above — for a chip surface with
+     real page content directly behind it and no backdrop-filter to blur that
+     content (see .chip-opaque below). Tried ~93% first: even at that alpha,
+     bright page content (e.g. a large dollar amount) still blends through
+     visibly with no blur to soften it — not translucent-looking, just a
+     ghosting artifact. Fully opaque keeps the same tint/edge/highlight
+     language without that, since real transparency isn't achievable cleanly
+     here anyway. */
+  --glass-tint-opaque: rgb(255, 255, 255);
+  --glass-accent-tint-opaque: rgb(201, 79, 36);
+
+  /* Soft colorful wash behind the glass — without it there's nothing for
+     backdrop-filter to pick up, and the material just looks like frosted gray. */
+  --bg-gradient:
+    radial-gradient(1100px 700px at 12% -10%, rgba(201, 79, 36, 0.10), transparent 60%),
+    radial-gradient(900px 650px at 105% 0%, rgba(56, 139, 196, 0.10), transparent 55%),
+    radial-gradient(900px 800px at 50% 115%, rgba(124, 92, 196, 0.08), transparent 60%),
+    #f8fafc;
 }
 .dark {
   --accent: #e2734e;
   --accent-text: #e2734e;
+
+  --glass-tint: rgba(28, 30, 36, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-edge-top: rgba(255, 255, 255, 0.3);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --glass-solid-fallback: #212327;
+
+  --glass-accent-tint: rgba(226, 115, 78, 0.75);
+  --glass-accent-edge: rgba(255, 255, 255, 0.22);
+  --glass-accent-edge-top: rgba(255, 255, 255, 0.38);
+
+  --glass-tint-opaque: rgb(28, 30, 36);
+  --glass-accent-tint-opaque: rgb(226, 115, 78);
+
+  --bg-gradient:
+    radial-gradient(1100px 700px at 12% -10%, rgba(226, 115, 78, 0.14), transparent 60%),
+    radial-gradient(900px 650px at 105% 0%, rgba(56, 139, 196, 0.14), transparent 55%),
+    radial-gradient(900px 800px at 50% 115%, rgba(124, 92, 196, 0.12), transparent 60%),
+    #17181b;
+}
+
+/* Glass is split into two halves that can be applied together on one element
+   (.glass) or separately (.glass-fill + .glass-chrome) on an inner/outer pair:
+   WebKit stops rendering backdrop-filter under certain clipped/transformed
+   ancestors, so anywhere glass sits on a clipping container (e.g. the nav
+   pill below), the blur goes on an absolutely-positioned inner layer and the
+   outer element only carries the non-blur chrome (border, shadow).
+
+   .glass-fill: translucent tint + blur/saturation + a soft specular highlight
+   blob near the top-left (a gradient, not a real reflection — no SVG filters).
+   .glass-chrome: the thin edge, brightest at the top (inset highlight stacked
+   on a uniform hairline border), plus the drop shadow. */
+.glass-fill {
+  background:
+    radial-gradient(120% 140% at 28% -20%, var(--glass-highlight), transparent 55%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.glass-chrome {
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+}
+/* .glass = .glass-fill + .glass-chrome on the same element, for a control
+   that isn't itself a clipping container (e.g. a plain button). */
+.glass {
+  background:
+    radial-gradient(120% 140% at 28% -20%, var(--glass-highlight), transparent 55%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+}
+
+/* Fixed dark glass, independent of light/dark app theme — for controls that
+   float over inherently dark content (the camera viewfinder) rather than
+   over the app's own background, so they shouldn't flip tint with it. */
+.glass-dark {
+  background:
+    radial-gradient(120% 140% at 28% -20%, rgba(255, 255, 255, 0.35), transparent 55%),
+    rgba(20, 20, 22, 0.5);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 30px rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+
+/* .chip / .chip-accent: the same tint/edge/highlight as .glass / .glass-accent,
+   but no backdrop-filter of its own. Two reasons to reach for these instead of
+   the blurred versions: (a) a control sitting ON a glass surface that's
+   already blurring (e.g. a button in the glass header), where a second blur
+   layer would just be stacking glass on glass; (b) an element that's a child
+   of something with an active `transform` (e.g. the grow-from-button sheet
+   below) — Safari stops rendering backdrop-filter entirely under a
+   transformed ancestor, a bug this codebase has already hit once (see the nav
+   bar's dropped scroll-recede). The spec for this material treats gradients/
+   edge-highlights as the primary technique and real blur as an optional
+   enhancement "where supported" for exactly this reason. */
+.chip {
+  background:
+    radial-gradient(120% 140% at 28% -20%, var(--glass-highlight), transparent 55%),
+    var(--glass-tint);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-top);
+}
+
+.chip-accent {
+  background:
+    radial-gradient(120% 140% at 28% -20%, rgba(255, 255, 255, 0.4), transparent 55%),
+    var(--glass-accent-tint);
+  border: 1px solid var(--glass-accent-edge);
+  box-shadow: inset 0 1px 0 var(--glass-accent-edge-top);
+}
+
+/* .chip-opaque / .chip-accent-opaque: same shape, but a fully opaque tint —
+   for a .chip surface with real page content directly behind it (e.g. the
+   grow-from-button sheet's full panel), where the normal 55%/78% alpha has
+   nothing to blur it and just ghosts that content through unblurred. */
+.chip-opaque {
+  background:
+    radial-gradient(120% 140% at 28% -20%, var(--glass-highlight), transparent 55%),
+    var(--glass-tint-opaque);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-top);
+}
+
+.chip-accent-opaque {
+  background:
+    radial-gradient(120% 140% at 28% -20%, rgba(255, 255, 255, 0.4), transparent 55%),
+    var(--glass-accent-tint-opaque);
+  border: 1px solid var(--glass-accent-edge);
+  box-shadow: inset 0 1px 0 var(--glass-accent-edge-top);
+}
+
+.glass-accent {
+  background:
+    radial-gradient(120% 140% at 28% -20%, rgba(255, 255, 255, 0.4), transparent 55%),
+    var(--glass-accent-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-accent-edge);
+  box-shadow: inset 0 1px 0 var(--glass-accent-edge-top), var(--glass-shadow);
+}
+
+.glass-pill {
+  border-radius: 9999px;
+}
+
+.glass-circle {
+  aspect-ratio: 1;
+  border-radius: 9999px;
+}
+
+/* Press feedback for any glass control: scale down slightly and brighten,
+   with a spring-like overshoot on release. */
+.glass-interactive {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 150ms ease-out;
+}
+.glass-interactive:active {
+  transform: scale(0.94);
+  filter: brightness(1.12);
+  transition: transform 100ms ease-out, filter 100ms ease-out;
+}
+
+/* Same press feedback as .glass-interactive, for controls (like nav tabs)
+   that aren't glass surfaces themselves but should still feel tactile. */
+.press-feedback {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 150ms ease-out;
+}
+.press-feedback:active {
+  transform: scale(0.9);
+  filter: brightness(1.1);
+  transition: transform 100ms ease-out, filter 100ms ease-out;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-fill,
+  .glass-accent,
+  .chip,
+  .chip-opaque {
+    background: var(--glass-solid-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .chip-accent,
+  .chip-accent-opaque {
+    background: var(--accent);
+  }
+  .glass-dark {
+    background: rgba(20, 20, 22, 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-interactive,
+  .press-feedback {
+    transition: none;
+  }
+  .glass-interactive:active,
+  .press-feedback:active {
+    transform: none;
+    filter: brightness(1.12);
+    transition: none;
+  }
+  /* Overrides the inline transition set in App.tsx/SegmentedControl.tsx
+     (specificity + !important needed to beat an inline style). */
+  .nav-pill-indicator,
+  .segmented-control-indicator {
+    transition: opacity 150ms !important;
+  }
 }
 
 @theme {
@@ -38,10 +272,12 @@ body {
   margin: 0;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
-  background-color: #f8fafc;
-}
-.dark body {
-  background-color: #17181b;
+  /* Not background-attachment: fixed — iOS Safari doesn't reliably keep a fixed
+     background still during momentum scroll (the whole document scrolls here,
+     there's no separate internal scroll container), so it just scrolls with
+     the page; the gradient is large enough relative to typical page height
+     that this isn't noticeable. */
+  background: var(--bg-gradient);
 }
 
 @layer base {

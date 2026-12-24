@@ -252,11 +252,11 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
         <div className="flex w-full max-w-xs flex-col gap-3">
           <button
             onClick={openCamera}
-            className="w-full rounded-full bg-accent px-4 py-3.5 font-semibold text-white shadow-sm transition-transform duration-150 active:scale-[0.97] active:opacity-90"
+            className="chip-accent glass-interactive glass-pill w-full px-4 py-3.5 font-semibold text-white"
           >
             Take Photo
           </button>
-          <label className="w-full cursor-pointer rounded-full border border-slate-300 px-4 py-3.5 text-center font-medium text-slate-700 transition-transform duration-150 active:scale-[0.97] active:bg-slate-100 dark:border-[#3a3e45] dark:text-slate-300 dark:active:bg-[#212327]">
+          <label className="chip glass-interactive glass-pill w-full cursor-pointer px-4 py-3.5 text-center font-medium text-slate-700 dark:text-slate-300">
             Choose from Library
             <input
               type="file"
@@ -267,7 +267,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
           </label>
           <button
             onClick={handleManualEntry}
-            className="w-full rounded-full border border-slate-300 px-4 py-3.5 text-center font-medium text-slate-700 transition-transform duration-150 active:scale-[0.97] active:bg-slate-100 dark:border-[#3a3e45] dark:text-slate-300 dark:active:bg-[#212327]"
+            className="chip glass-interactive glass-pill w-full px-4 py-3.5 text-center font-medium text-slate-700 dark:text-slate-300"
           >
             Enter Manually
           </button>
@@ -296,7 +296,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
           <button
             onClick={cancelCamera}
             aria-label="Cancel"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition-transform duration-150 active:scale-90"
+            className="glass-dark glass-interactive glass-circle flex h-11 w-11 items-center justify-center"
           >
             <IconClose className="h-5 w-5" />
           </button>
@@ -304,8 +304,8 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
             <button
               onClick={toggleTorch}
               aria-label={torchOn ? 'Turn flash off' : 'Turn flash on'}
-              className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur transition-all duration-150 active:scale-90 ${
-                torchOn ? 'bg-amber-400 text-black' : 'bg-black/50 text-white'
+              className={`glass-interactive glass-circle flex h-11 w-11 items-center justify-center transition-colors ${
+                torchOn ? 'bg-amber-400 text-black' : 'glass-dark'
               }`}
             >
               <IconFlash className="h-5 w-5" />
@@ -417,6 +417,7 @@ export default function Capture({ onSaved }: { onSaved?: () => void } = {}) {
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
         Who paid
         <SegmentedControl
+          surface="chip"
           value={person}
           onChange={setPerson}
           options={[
